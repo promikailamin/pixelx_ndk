@@ -1,0 +1,9 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.jks
+*.tar.xz
+# written by tools/prepare.py
+app/src/main/jniLibs/
+app/src/main/assets/
