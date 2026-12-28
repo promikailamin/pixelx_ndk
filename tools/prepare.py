@@ -15,6 +15,7 @@ BINARIES = {
     "bin/clang-" + CLANG: "libpx_clang.so",
     "bin/lld": "libpx_lld.so",
     "bin/llvm-objcopy": "libpx_objcopy.so",
+    "bin/llvm-ar": "libpx_ar.so",          # also llvm-ranlib, by the name it is started by
     "lib/libLLVM.so": "libLLVM.so",
     "lib/libclang-cpp.so": "libclang-cpp.so",
     "lib/libedit.so": "libedit.so",
@@ -99,4 +100,5 @@ def main():
     print("toolchain.zip", os.path.getsize(os.path.join(assets, "toolchain.zip")) >> 20, "MB")
 
 
-main()
+if __name__ == "__main__":
+    main()
