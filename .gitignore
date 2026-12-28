@@ -4,6 +4,6 @@ app/build/
 local.properties
 *.jks
 *.tar.xz
-# written by tools/prepare.py
+# unpacked from prebuilt/
 app/src/main/jniLibs/
 app/src/main/assets/

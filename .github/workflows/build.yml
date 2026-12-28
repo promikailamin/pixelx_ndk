@@ -22,10 +22,11 @@ jobs:
       - name: Accept SDK licences
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
 
-      - name: Prepare the toolchain
+      # The tools are in the repository, split into parts. Nothing is downloaded or compiled.
+      - name: Unpack the toolchain
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q patchelf llvm
-          python3 tools/prepare.py
+          (cd prebuilt && sha256sum -c SHA256SUMS)
+          cat prebuilt/toolchain.tar.xz.part-* | tar -xJm -C app/src/main
 
       - name: Restore signing key
         env:
