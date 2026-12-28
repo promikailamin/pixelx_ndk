@@ -8,8 +8,8 @@ android {
         applicationId = "pro.pixelx.ndk"
         minSdk = 28                 // the toolchain is built against Android 9
         targetSdk = 34
-        versionCode = 2
-        versionName = "r30-2"
+        versionCode = 3
+        versionName = "r30-3"
     }
 
     packaging {
