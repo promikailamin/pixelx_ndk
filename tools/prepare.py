@@ -9,6 +9,11 @@ URL = "https://github.com/lzhiyong/termux-ndk/releases/download/android-ndk/andr
 SHA256 = "b72c72f94583c5b4e717c82b383fe9daae60fd9fa76f50cc4e51ccc1c2d4c336"
 CLANG = "21"
 API = "24"      # the oldest Android that C++ built by PixelX runs on
+# What PixelX can build for: sysroot folder, compiler-rt name, compiler-rt folder.
+ABIS = [("aarch64-linux-android", "aarch64", "aarch64"),       # arm64-v8a
+        ("arm-linux-androideabi", "arm", "arm"),               # armeabi-v7a
+        ("i686-linux-android", "i686", "i386"),                # x86
+        ("x86_64-linux-android", "x86_64", "x86_64")]          # x86_64
 
 # file in the NDK -> name in the APK. Android only extracts files called lib*.so.
 BINARIES = {
@@ -41,6 +46,26 @@ def run(*args):
     subprocess.run(args, check=True)
 
 
+def write_sysroot(llvm):
+    """assets/toolchain.zip: headers, and for each ABI the libraries to link with."""
+    wanted = ["sysroot/usr/include", "lib/clang/" + CLANG + "/include"]
+    rt = "lib/clang/" + CLANG + "/lib/linux/"
+    for triple, builtins, folder in ABIS:
+        lib = "sysroot/usr/lib/" + triple + "/"
+        wanted += [lib + API, lib + "libc++_static.a", lib + "libc++abi.a",
+                   rt + "libclang_rt.builtins-" + builtins + "-android.a",
+                   rt + folder + "/libunwind.a", rt + folder + "/libatomic.a"]
+    with zipfile.ZipFile(os.path.join(assets, "toolchain.zip"), "w", zipfile.ZIP_DEFLATED) as out:
+        for entry in wanted:
+            path = os.path.join(llvm, entry)
+            if not os.path.exists(path):
+                sys.exit("missing in the NDK: " + entry)
+            files = [path] if os.path.isfile(path) else [
+                os.path.join(d, n) for d, _, names in os.walk(path) for n in names]
+            for f in sorted(files):
+                out.write(f, os.path.relpath(f, llvm))     # links are stored as copies
+
+
 def main():
     strip, patchelf = tool("llvm-strip"), tool("patchelf")
     with tempfile.TemporaryDirectory() as tmp:
@@ -71,20 +96,7 @@ def main():
                 run(patchelf, "--replace-needed", old, new, out)    # no-op if not needed
 
         os.makedirs(assets, exist_ok=True)
-        lib = "sysroot/usr/lib/aarch64-linux-android/"
-        rt = "lib/clang/" + CLANG + "/lib/linux/"
-        wanted = ["sysroot/usr/include", lib + API, lib + "libc++_static.a", lib + "libc++abi.a",
-                  "lib/clang/" + CLANG + "/include", rt + "libclang_rt.builtins-aarch64-android.a",
-                  rt + "aarch64/libunwind.a", rt + "aarch64/libatomic.a"]
-        with zipfile.ZipFile(os.path.join(assets, "toolchain.zip"), "w", zipfile.ZIP_DEFLATED) as out:
-            for entry in wanted:
-                path = os.path.join(llvm, entry)
-                if not os.path.exists(path):
-                    sys.exit("missing in the NDK: " + entry)
-                files = [path] if os.path.isfile(path) else [
-                    os.path.join(d, n) for d, _, names in os.walk(path) for n in names]
-                for f in sorted(files):
-                    out.write(f, os.path.relpath(f, llvm))     # links are stored as copies
+        write_sysroot(llvm)
         shutil.copyfile(os.path.join(llvm, "NOTICE"), os.path.join(assets, "NOTICE"))
 
     # every library a tool needs is either in the APK or part of Android

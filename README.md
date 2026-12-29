@@ -7,7 +7,7 @@ A plugin for [PixelX](https://github.com/promikailamin/pixelx) that lets project
 - Signed with the same key as PixelX. Add the repository secrets `PIXELX_KEYSTORE_BASE64` and
   `PIXELX_KEYSTORE_PASSWORD`, then run the workflow.
 - `jniLibs/`: clang, lld, llvm-ar, llvm-objcopy, CMake and Ninja, renamed to `lib*.so` so Android
-  installs them as runnable files. `assets/toolchain.zip`: headers and the libraries to link with.
+  installs them as runnable files. `assets/toolchain.zip`: headers and the libraries to link with, for arm64-v8a, armeabi-v7a, x86 and x86_64.
   `assets/cmake.zip`: the scripts CMake reads.
 
 ## The files
